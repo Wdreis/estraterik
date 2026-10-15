@@ -647,7 +647,7 @@
       <div class="form-section-label">Internacional</div>
       <div class="form-grid three">
         <div class="form-group"><label>Resultado Bruto Internacional (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
-        <div class="form-group"><label>Saída Internacional (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
+        <div class="form-group"><label title="Apenas identifica quanto da saída total acima foi internacional. Não soma de novo no total.">Saída Internacional (R$) <span style="color:var(--muted);font-weight:400">— já incluída nas saídas acima</span></label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
         <div class="form-group"><label style="color:var(--muted)" title="Cliente que já tinha dinheiro em outra corretora internacional (fora da Oikos) e transferiu pra nossa base — não é captação nova pro cliente, e não entra no Resultado Bruto/Líquido Internacional. Só informativo.">↔ PL Internacional Novo (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-ext-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
       </div>
       <div style="font-size:10px;color:var(--muted);margin:10px 0 4px;line-height:1.5">
@@ -1571,7 +1571,8 @@
     const transfExtInt    = g('e-transf-ext-int');
     const transfNacInt = transfBtgInt + transfXpInt + transfOutrosInt;
     const captado  = capBtg + capXp + capOut + capInt;
-    const saida    = saiBtg + saiXp + saiOut + saiInt;
+    // Saída Internacional é só uma identificação: já está dentro das saídas BTG/XP/Outros, nunca soma de novo
+    const saida    = saiBtg + saiXp + saiOut;
     const nnm      = captado - saida + transfNacInt;
 
     const plBtg    = g('e-pl-btg');
@@ -1728,7 +1729,7 @@
     const el = document.getElementById('saidas-resumo');
     if (!el) return;
     const g = id => parseBR(document.getElementById(id).value);
-    const totalSaida = g('e-sai-btg') + g('e-sai-xp') + g('e-sai-outros') + g('e-sai-int');
+    const totalSaida = g('e-sai-btg') + g('e-sai-xp') + g('e-sai-outros');
     const ident = Array.from(document.querySelectorAll('.saida-row .sr-valor')).reduce((s,i) => s + parseBR(i.value), 0);
     const falta = totalSaida - ident;
     const ok = Math.abs(falta) < 0.5;
