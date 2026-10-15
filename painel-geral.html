@@ -737,8 +737,9 @@
     const captadoInt = n(row.captado_int), saidaInt = n(row.saida_int);
     const transf = n(row.transf_nac_para_int), plInt = n(row.pl_int);
     const captado = n(row.captado) - captadoInt;
-    const saidaBruta = n(row.saida) - saidaInt;
-    const saida = saidaBruta - transf;
+    // Saída total já inclui o que foi para o Internacional (só identificado em 'transf'/'saida_int')
+    const saidaBruta = n(row.saida);
+    const saida = saidaBruta;
     return { captado, saida, saidaBruta, transf, pl: n(row.pl) - plInt, nnm: captado - saida };
   }
 
@@ -1007,7 +1008,7 @@
     document.getElementById('kpi-saida').dataset.saidaTip    = 'tot|br';
     document.getElementById('kpi-saida').dataset.saidaTitulo = 'Saídas Brasil — clientes';
     document.getElementById('kpi-saida-sub').innerHTML = totTransf > 0
-      ? `Bruta: ${fmtM(totSaiBruta)} · Transferido p/ Int'l: <strong>${fmtM(totTransf)}</strong>`
+      ? `Inclui <strong>${fmtM(totTransf)}</strong> transferido p/ Int'l`
       : `Saldo líquido: <strong class="${totNNM>=0?'ok':'bad'}">${fmtM(totNNM)}</strong>`;
     document.getElementById('kpi-produtos').textContent = fmtR(totProd);
     document.getElementById('kpi-produtos-sub').textContent = 'Receita total de produtos';

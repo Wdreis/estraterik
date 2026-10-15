@@ -847,14 +847,15 @@
 
   // Mesma fonte única de verdade usada em painel-geral.html/consultor.html: separar
   // nacional e internacional em vez de somar (campos brutos captado/saida/nnm vêm com
-  // os dois juntos). Transferência nac→int não conta como perda no Brasil nem como
+  // os dois juntos). Transferência nac→int conta como saída no Brasil (só é identificada à parte) e não conta como
   // captação nova no Internacional — é mudança de custódia, mostrada à parte.
   function liquidoBrasil(row) {
     const captadoInt = n(row.captado_int), saidaInt = n(row.saida_int);
     const transf = n(row.transf_nac_para_int);
     const captado = n(row.captado) - captadoInt;
-    const saidaBruta = n(row.saida) - saidaInt;
-    const saida = saidaBruta - transf;
+    // Saída total já inclui o que foi para o Internacional (só identificado em 'transf'/'saida_int')
+    const saidaBruta = n(row.saida);
+    const saida = saidaBruta;
     return { captado, saida, saidaBruta, transf, nnm: captado - saida };
   }
   function liquidoInternacional(row) {

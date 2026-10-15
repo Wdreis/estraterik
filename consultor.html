@@ -627,21 +627,21 @@
       <div class="form-grid three">
         <div class="form-group"><label>Resultado Bruto BTG (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-btg" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
         <div class="form-group"><label>Saída BTG (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-btg" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
-        <div class="form-group"><label style="color:var(--muted)" title="Da Saída BTG acima, quanto foi transferência p/ conta internacional (não é perda real, é transição de custódia)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-btg-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
+        <div class="form-group"><label style="color:var(--muted)" title="Da Saída BTG acima, quanto foi transferência p/ conta internacional (já está incluída nessa saída; só identifica quanto foi para o Internacional)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-btg-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
       </div>
 
       <div class="form-section-label">XP</div>
       <div class="form-grid three">
         <div class="form-group"><label>Resultado Bruto XP (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-xp" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
         <div class="form-group"><label>Saída XP (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-xp" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
-        <div class="form-group"><label style="color:var(--muted)" title="Da Saída XP acima, quanto foi transferência p/ conta internacional (não é perda real, é transição de custódia)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-xp-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
+        <div class="form-group"><label style="color:var(--muted)" title="Da Saída XP acima, quanto foi transferência p/ conta internacional (já está incluída nessa saída; só identifica quanto foi para o Internacional)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-xp-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
       </div>
 
       <div class="form-section-label">Outros Bancos</div>
       <div class="form-grid three">
         <div class="form-group"><label>Resultado Bruto Outros Bancos (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-outros" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
         <div class="form-group"><label>Saída Outros Bancos (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-outros" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
-        <div class="form-group"><label style="color:var(--muted)" title="Da Saída Outros Bancos acima, quanto foi transferência p/ conta internacional (não é perda real, é transição de custódia)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-outros-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
+        <div class="form-group"><label style="color:var(--muted)" title="Da Saída Outros Bancos acima, quanto foi transferência p/ conta internacional (já está incluída nessa saída; só identifica quanto foi para o Internacional)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-outros-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
       </div>
 
       <div class="form-section-label">Internacional</div>
@@ -651,7 +651,7 @@
         <div class="form-group"><label style="color:var(--muted)" title="Cliente que já tinha dinheiro em outra corretora internacional (fora da Oikos) e transferiu pra nossa base — não é captação nova pro cliente, e não entra no Resultado Bruto/Líquido Internacional. Só informativo.">↔ PL Internacional Novo (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-ext-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
       </div>
       <div style="font-size:10px;color:var(--muted);margin:10px 0 4px;line-height:1.5">
-        ↔ Transferências Internacionais: parte da saída de cada corretora nacional que na verdade foi para a conta internacional do cliente, não uma retirada de capital — não entra no cálculo de saída/Resultado Líquido do consultor. Total do mês: <strong id="transf-total-preview">R$ 0,00</strong>
+        ↔ Transferências Internacionais: parte da saída de cada corretora nacional que na verdade foi para a conta internacional do cliente, já está incluída na saída da corretora (só identifica quanto foi para o Internacional) e conta no cálculo de saída/Resultado Líquido. Total do mês: <strong id="transf-total-preview">R$ 0,00</strong>
       </div>
       <div style="font-size:10px;color:var(--muted);margin:4px 0 4px;line-height:1.5">
         ↔ PL Internacional Novo: dinheiro que o cliente já tinha em outra corretora internacional fora da Oikos e trouxe pra nossa base — é positivo pra Oikos, mas não é dinheiro novo do cliente. Só aparece no card informativo do Internacional, não soma em Captação/Resultado Líquido.
@@ -763,14 +763,15 @@
 
   // Mesma fonte única de verdade usada em painel-geral.html/internacional.html: separar
   // nacional e internacional em vez de usar os campos brutos (captado/saida/nnm), que vêm
-  // com os dois somados. Transferência nac→int não conta como perda no Brasil nem como
+  // com os dois somados. Transferência nac→int conta como saída no Brasil (só é identificada à parte) e não conta como
   // captação nova no Internacional — é só uma mudança de custódia, mostrada à parte.
   function liquidoBrasil(row) {
     const captadoInt = n(row.captado_int), saidaInt = n(row.saida_int);
     const transf = n(row.transf_nac_para_int);
     const captado = n(row.captado) - captadoInt;
-    const saidaBruta = n(row.saida) - saidaInt;
-    const saida = saidaBruta - transf;
+    // Saída total já inclui o que foi para o Internacional (só identificado em 'transf'/'saida_int')
+    const saidaBruta = n(row.saida);
+    const saida = saidaBruta;
     return { captado, saida, saidaBruta, transf, nnm: captado - saida };
   }
   function liquidoInternacional(row) {
@@ -945,7 +946,7 @@
         <td style="font-weight:600">${MESES_S[m]} ${anoAtual}</td>
         <td style="text-align:right;font-weight:700;color:var(--ok)">${fmtM(liqBr.captado)}</td>
         <td style="text-align:right;color:var(--gold)">${liqInt.captado > 0 ? fmtM(liqInt.captado) : '<span style="color:var(--muted2)">—</span>'}</td>
-        <td style="text-align:right;color:${liqBr.saida>0?'var(--warn)':'var(--muted)'}">${liqBr.saida>0 ? `<span data-saida-tip="${m}|br" data-saida-titulo="Saída Brasil — ${MESES_S[m]} ${anoAtual}">${fmtM(liqBr.saida)}</span>` : fmtM(liqBr.saida)}${liqBr.transf > 0 ? `<span style="font-size:9px;color:var(--gold);margin-left:4px" title="Não conta como saída: ${fmtM(liqBr.transf)} foi transferido para custódia internacional, não perdido">↔</span>` : ''}</td>
+        <td style="text-align:right;color:${liqBr.saida>0?'var(--warn)':'var(--muted)'}">${liqBr.saida>0 ? `<span data-saida-tip="${m}|br" data-saida-titulo="Saída Brasil — ${MESES_S[m]} ${anoAtual}">${fmtM(liqBr.saida)}</span>` : fmtM(liqBr.saida)}${liqBr.transf > 0 ? `<span style="font-size:9px;color:var(--gold);margin-left:4px" title="Inclui ${fmtM(liqBr.transf)} transferido para custódia internacional">↔</span>` : ''}</td>
         <td style="text-align:right;${nnmBrCls};font-weight:700">${fmtM(liqBr.nnm)}</td>
         <td style="text-align:right;${nnmIntCls}">${(liqInt.captado || liqInt.saida) ? fmtM(liqInt.nnm) : '<span style="color:var(--muted2)">—</span>'}</td>
         <td style="text-align:right;color:var(--muted)">${pl > 0 ? fmtM(pl) : '<span style="color:var(--muted2)">—</span>'}</td>
@@ -1082,13 +1083,13 @@
       { nome: 'Internacional',cap: n(cap.captado_int),    sai: n(cap.saida_int),    pl: n(cap.pl_int),    transf: 0 },
     ];
     cgEl.innerHTML = corretoras.map(c => {
-      const saldo = c.cap - (c.sai - c.transf);
+      const saldo = c.cap - c.sai;
       const saldoCls = saldo >= 0 ? 'resumo-ok' : 'resumo-bad';
       return `<div class="corretora-card">
         <div class="corretora-nome">${c.nome}</div>
         <div class="corretora-row"><span class="corretora-row-label" style="color:var(--text)">PATRIMÔNIO</span><span class="corretora-row-value" style="color:var(--text)">${fmtM(c.pl)}</span></div>
         <div class="corretora-row"><span class="corretora-row-label">Resultado Bruto</span><span class="corretora-row-value cap">${fmtM(c.cap)}</span></div>
-        <div class="corretora-row"><span class="corretora-row-label">Saída</span><span class="corretora-row-value sai">${fmtM(c.sai)}${c.transf > 0 ? `<span style="font-size:9px;color:var(--gold);margin-left:4px" title="Não é perda real — foi para conta internacional">↔ ${fmtM(c.transf)}</span>` : ''}</span></div>
+        <div class="corretora-row"><span class="corretora-row-label">Saída</span><span class="corretora-row-value sai">${fmtM(c.sai)}${c.transf > 0 ? `<span style="font-size:9px;color:var(--gold);margin-left:4px" title="Incluído na saída — foi para conta internacional">↔ ${fmtM(c.transf)}</span>` : ''}</span></div>
         <div class="corretora-saldo">
           <span class="corretora-saldo-label">Líquido</span>
           <span class="corretora-saldo-value ${saldoCls}">${fmtM(saldo)}</span>
@@ -1573,7 +1574,7 @@
     const captado  = capBtg + capXp + capOut + capInt;
     // Saída Internacional é só uma identificação: já está dentro das saídas BTG/XP/Outros, nunca soma de novo
     const saida    = saiBtg + saiXp + saiOut;
-    const nnm      = captado - saida + transfNacInt;
+    const nnm      = captado - saida;
 
     const plBtg    = g('e-pl-btg');
     const plXp     = g('e-pl-xp');
