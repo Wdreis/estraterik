@@ -461,19 +461,20 @@
 
       <!-- PATRIMÔNIO -->
       <div class="section-title">Patrimônio — Posição Atual</div>
+      <div id="pl-ref-label" style="font-size:12px;color:var(--muted);margin:-8px 0 12px;"></div>
       <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 28px;">
         <div class="kpi-card" style="--kpi-color:var(--gold)">
-          <div class="kpi-label">Patrimônio Total</div>
+          <div class="kpi-label">Total Oikos Global</div>
           <div class="kpi-value" id="kpi-pl-total">—</div>
-          <div class="kpi-sub">Nacional + Internacional</div>
+          <div class="kpi-sub">Oikos Brasil + Internacional</div>
         </div>
         <div class="kpi-card" style="--kpi-color:var(--teal)">
-          <div class="kpi-label">PL Nacional</div>
+          <div class="kpi-label">Total Oikos Brasil</div>
           <div class="kpi-value" id="kpi-pl-nacional">—</div>
           <div class="kpi-sub">BTG + XP + Outros Bancos</div>
         </div>
         <div class="kpi-card" style="--kpi-color:#A855F7">
-          <div class="kpi-label">PL Internacional</div>
+          <div class="kpi-label">Total Internacional</div>
           <div class="kpi-value" id="kpi-pl-int">—</div>
           <div class="kpi-sub">Patrimônio offshore / exterior</div>
         </div>
@@ -593,6 +594,7 @@
   const MESES_S = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
   let anoAtual = new Date().getFullYear();
+  let plMesRef = 0;
   let meInicio = 1, meFim = new Date().getMonth() + 1;
   let regiaoAtual = null; // null = consolidado | 'brasilia' | 'bh'
   let consultores = [];
@@ -961,6 +963,16 @@ function setPeriodo(ini, fim, srcBtn) {
         leadsAgg[c.id] = { reunioes: 0 };
       });
 
+      // PL é posição (foto), não fluxo: usa o último mês FECHADO dentro do período.
+      // Ano corrente: o mês em andamento e os futuros (ex.: dezembro herdado só com PL Int'l)
+      // ainda não têm dado fechado, então o limite é o mês anterior ao atual.
+      const hoje = new Date();
+      const mesLimitePL = anoAtual < hoje.getFullYear() ? 12
+                        : anoAtual > hoje.getFullYear() ? 0
+                        : hoje.getMonth();            // mês anterior ao atual (1-12)
+      const plLimite = (meInicio <= mesLimitePL) ? Math.min(meFim, mesLimitePL) : meFim;
+      plMesRef = capRows.filter(r => r.mes <= plLimite && r.mes >= meInicio).reduce((m,r) => Math.max(m, r.mes), 0) || plLimite;
+
       capRows.forEach(r => {
         if (!capAgg[r.consultor_id]) return;
         capAgg[r.consultor_id].captado     += n(r.captado);
@@ -969,7 +981,7 @@ function setPeriodo(ini, fim, srcBtn) {
         capAgg[r.consultor_id].captado_int += n(r.captado_int);
         capAgg[r.consultor_id].saida_int   += n(r.saida_int);
         capAgg[r.consultor_id].transf_nac_para_int += n(r.transf_nac_para_int);
-        if (r.mes > capAgg[r.consultor_id]._lastMes) {
+        if (r.mes <= plLimite && r.mes > capAgg[r.consultor_id]._lastMes) {
           capAgg[r.consultor_id].pl       = n(r.pl);
           capAgg[r.consultor_id].pl_btg   = n(r.pl_btg);
           capAgg[r.consultor_id].pl_xp    = n(r.pl_xp);
@@ -1028,6 +1040,8 @@ function setPeriodo(ini, fim, srcBtn) {
     const totalPLoutros = consultores.reduce((s,c) => s + ((capAgg[c.id]||{}).pl_outros||0), 0);
     const totalPLint    = consultores.reduce((s,c) => s + ((capAgg[c.id]||{}).pl_int||0), 0);
     const totalPLnacional = totalPLbtg + totalPLxp + totalPLoutros;
+    const MESES_ABR = ['','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    document.getElementById('pl-ref-label').textContent = plMesRef ? `Posição de ${MESES_ABR[plMesRef]}/${anoAtual} (último mês fechado)` : 'Posição atual';
     document.getElementById('kpi-pl-total').textContent    = fmtM(totalPL);
     document.getElementById('kpi-pl-nacional').textContent = fmtM(totalPLnacional);
     document.getElementById('kpi-pl-int').textContent      = fmtM(totalPLint);
