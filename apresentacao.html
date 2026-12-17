@@ -6,6 +6,7 @@
   <title>OIKOS FAMILY OFFICE — Relatório Head</title>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="realestate.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
   <style>
@@ -298,6 +299,7 @@
   .saidas-clientes-card td { padding: 9px 16px; border-top: 1px solid var(--border); }
   .saidas-clientes-card td.val, .saidas-clientes-card th.val { text-align: right; }
   .saidas-clientes-card td.val { font-weight: 700; color: var(--danger); white-space: nowrap; }
+    #aportes-clientes .saidas-clientes-card td.val { color: var(--ok); }
   .saidas-clientes-card td.mut { color: var(--muted); }
   .saidas-clientes-card tfoot td { font-weight: 800; background: rgba(0,0,0,0.15); }
   .saidas-vazio { padding: 18px 20px; text-align: center; color: var(--muted); font-size: 13px; }
@@ -495,6 +497,21 @@
         </div>
       </div>
 
+      <!-- REAL ESTATE -->
+      <div class="section-title">Real Estate</div>
+      <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 28px;">
+        <div class="kpi-card" style="--kpi-color:#10b981">
+          <div class="kpi-label">PL Real Estate</div>
+          <div class="kpi-value" id="kpi-re">—</div>
+          <div class="kpi-sub" id="kpi-re-sub">—</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color:var(--gold)">
+          <div class="kpi-label">Saiu para Real Estate no Período</div>
+          <div class="kpi-value" id="kpi-re-inv">—</div>
+          <div class="kpi-sub">Já incluído nas saídas</div>
+        </div>
+      </div>
+
       <!-- RANKING NNM -->
       <div class="rank-header">
         <div class="section-title">Ranking — Resultado Líquido</div>
@@ -524,6 +541,12 @@
         <div class="section-title">Saídas do Período — Clientes</div>
       </div>
       <div id="saidas-clientes"></div>
+
+      <!-- APORTES POR CLIENTE -->
+      <div class="rank-header">
+        <div class="section-title">Aportes do Período — Clientes</div>
+      </div>
+      <div id="aportes-clientes"></div>
 
       <!-- RANKING REUNIÕES -->
       <div class="rank-header">
@@ -599,6 +622,8 @@
   let regiaoAtual = null; // null = consolidado | 'brasilia' | 'bh'
   let consultores = [];
   let saidasRows = []; // saídas por cliente do período (tabela saidas_cliente)
+  let aportesRows = []; // aportes por cliente do período (aportes_cliente + STVM)
+  let reLinhas = [];    // movimentos de Real Estate (todos os anos)
   let consultoresAll = []; // todos os ativos, sem filtro do topbar — usado no Comparativo Regional
   let chartBar = null, chartDoughnut = null;
   const PROD_KEYS = ['estudos','cambio','juridico','previdencia','seguros','consorcio','private_equity','precatorios','offshore','outros'];
@@ -681,7 +706,8 @@
     const push = (k, item) => { (SAIDAS_TIP[k] = SAIDAS_TIP[k] || []).push(item); };
     visiveis.forEach(r => {
       const item = { nome_cliente: r.nome_cliente, valor: n(r.valor),
-                     consultor: multi ? MESES_S[r.mes] : '', corretora: r.corretora };
+                     consultor: multi ? MESES_S[r.mes] : '',
+                     corretora: r.destino === 'RealEstate' ? (r.corretora || '') + ' → Real Estate' : r.corretora };
       const escopo = r.corretora === 'Internacional' ? 'int' : 'br';
       [`c${r.consultor_id}|${escopo}`, `c${r.consultor_id}|all`].forEach(k => push(k, item));
       // nos totais, mostrar também de qual consultor foi
@@ -692,6 +718,40 @@
     const el = document.getElementById('saidas-clientes');
     if (!visiveis.length) {
       el.innerHTML = '<div class="saidas-clientes-card"><div class="saidas-vazio">Nenhuma saída por cliente registrada neste período.</div></div>';
+      return;
+    }
+    const ordenado = [...visiveis].sort((a,b) => n(b.valor) - n(a.valor));
+    const total = ordenado.reduce((s,r) => s + n(r.valor), 0);
+    el.innerHTML = `<div class="saidas-clientes-card"><table>
+      <thead><tr><th>Cliente</th><th>Consultor</th><th>Corretora</th><th>Mês</th><th class="val">Valor</th></tr></thead>
+      <tbody>${ordenado.map(r => { const c = porId[r.consultor_id]; return `<tr>
+        <td style="font-weight:600">${escH(r.nome_cliente)}</td>
+        <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.cor};margin-right:6px"></span>${escH(c.nome)}${pracaTag(c)}</td>
+        <td class="mut">${escH(r.corretora || '—')}${r.destino === 'RealEstate' ? ' → Real Estate' : ''}</td>
+        <td class="mut">${MESES_S[r.mes]}</td>
+        <td class="val">${fmtR(r.valor)}</td></tr>`; }).join('')}</tbody>
+      <tfoot><tr><td colspan="4">Total identificado</td><td class="val">${fmtR(total)}</td></tr></tfoot>
+    </table></div>`;
+  }
+
+  // Popup (chaves "ap:...") e tabela "Aportes do Período — Clientes"
+  function montarAportesClientes() {
+    const porId = {}; consultores.forEach(c => porId[c.id] = c);
+    const visiveis = aportesRows.filter(r => porId[r.consultor_id] && n(r.valor));
+    const multi = meFim > meInicio;
+    const push = (k, item) => { (SAIDAS_TIP[k] = SAIDAS_TIP[k] || []).push(item); };
+    visiveis.forEach(r => {
+      const item = { nome_cliente: r.nome_cliente, valor: n(r.valor),
+                     consultor: multi ? MESES_S[r.mes] : '', corretora: r.corretora };
+      const escopo = r.corretora === 'Internacional' ? 'int' : 'br';
+      [`ap:c${r.consultor_id}|${escopo}`, `ap:c${r.consultor_id}|all`].forEach(k => push(k, item));
+      const itemTot = { ...item, consultor: porId[r.consultor_id].nome + (multi ? ' · ' + MESES_S[r.mes] : '') };
+      [`ap:tot|${escopo}`, 'ap:tot|all'].forEach(k => push(k, itemTot));
+    });
+
+    const el = document.getElementById('aportes-clientes');
+    if (!visiveis.length) {
+      el.innerHTML = '<div class="saidas-clientes-card"><div class="saidas-vazio">Nenhum aporte por cliente registrado neste período.</div></div>';
       return;
     }
     const ordenado = [...visiveis].sort((a,b) => n(b.valor) - n(a.valor));
@@ -835,7 +895,7 @@
           ? `<div class="st-title">${escH(titulo)}</div>`
             + lista.map(r => `<div class="st-row"><span>${escH(r.nome_cliente)}<small>${escH([r.consultor, r.corretora].filter(Boolean).join(' · '))}</small></span><span>R$ ${Number(r.valor).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})}</span></div>`).join('')
             + `<div class="st-tot"><span>Total identificado</span><span>R$ ${lista.reduce((s,r)=>s+r.valor,0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})}</span></div>`
-          : `<div class="st-title">${escH(titulo)}</div><div class="st-vazio">Nenhum cliente informado para esta saída. Preencher em Editar Mês › Saídas.</div>`;
+          : `<div class="st-title">${escH(titulo)}</div><div class="st-vazio">${chave.startsWith('ap:') ? 'Nenhum cliente informado para este aporte. Preencher em Editar Mês › Aportes.' : 'Nenhum cliente informado para esta saída. Preencher em Editar Mês › Saídas.'}</div>`;
       }
       tip.style.display = 'block';
       const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -926,12 +986,14 @@ function setPeriodo(ini, fim, srcBtn) {
       consultoresAll = cons || [];
       consultores = regiaoAtual ? consultoresAll.filter(c => c.regiao === regiaoAtual) : consultoresAll;
 
-      const [capRes, prodRes, leadsRes, stvmRes, saidasRes] = await Promise.all([
+      const [capRes, prodRes, leadsRes, stvmRes, saidasRes, aportesRes, reRes] = await Promise.all([
         db.from('captacao_mensal').select('*').eq('ano', anoAtual).gte('mes', meInicio).lte('mes', meFim),
         db.from('produtos_mensal').select('*').eq('ano', anoAtual).gte('mes', meInicio).lte('mes', meFim),
         db.from('leads_mensal').select('*').eq('ano', anoAtual).gte('mes', meInicio).lte('mes', meFim),
-        db.from('stvm').select('consultor_id,mes,valor').eq('ano', anoAtual).gte('mes', meInicio).lte('mes', meFim),
+        db.from('stvm').select('consultor_id,mes,valor,nome_cliente').eq('ano', anoAtual).gte('mes', meInicio).lte('mes', meFim),
         db.from('saidas_cliente').select('*').eq('ano', anoAtual).gte('mes', meInicio).lte('mes', meFim).order('mes'),
+        db.from('aportes_cliente').select('*').eq('ano', anoAtual).gte('mes', meInicio).lte('mes', meFim).order('mes'),
+        carregarRealEstate(db),
       ]);
 
       const capRows   = capRes.data   || [];
@@ -943,6 +1005,8 @@ function setPeriodo(ini, fim, srcBtn) {
         row.nnm     = n(row.nnm) + n(sv.valor);
       });
       saidasRows = saidasRes.data || [];
+      aportesRows = [...(aportesRes.data || []), ...(stvmRes.data || []).map(r => ({ ...r, corretora: 'STVM' }))];
+      reLinhas = reRes;
       const prodRows  = prodRes.data  || [];
       const leadsRows = leadsRes.data || [];
 
@@ -1018,6 +1082,12 @@ function setPeriodo(ini, fim, srcBtn) {
     Object.keys(capAgg).forEach(id => { liqPorConsultor[id] = liquidoBrasil(capAgg[id]); });
 
     montarSaidasClientes();
+    montarAportesClientes();
+
+    const re = resumoRealEstate(reLinhas, new Set(consultores.map(c => c.id)), anoAtual, meInicio, meFim);
+    document.getElementById('kpi-re').textContent     = fmtM(re.saldo);
+    document.getElementById('kpi-re-sub').textContent = `Saldo acumulado até ${MESES_S[meFim]}/${anoAtual}`;
+    document.getElementById('kpi-re-inv').textContent = fmtM(re.investido);
 
     // Estado compartilhado com os renderizadores de ranking (filtros por praça)
     _rankState = { capAgg, prodAgg, leadsAgg, numMeses, liqPorConsultor };
@@ -1067,6 +1137,8 @@ function setPeriodo(ini, fim, srcBtn) {
       `Meta: <strong>${fmtM(metaNNM)}</strong> (R$25M × ${numMeses} ${numMeses === 1 ? 'mês' : 'meses'})`;
 
     document.getElementById('kpi-captado').textContent = fmtM(totalCaptBrasil);
+    document.getElementById('kpi-captado').dataset.saidaTip    = 'ap:tot|br';
+    document.getElementById('kpi-captado').dataset.saidaTitulo = 'Aportes Brasil — clientes';
     document.getElementById('kpi-saida-sub').innerHTML =
       `Saída Brasil: <strong class="${totalSaiBrasil > totalCaptBrasil ? 'bad' : 'ok'}" data-saida-tip="tot|br" data-saida-titulo="Saídas Brasil — clientes">${fmtM(totalSaiBrasil)}</strong>`;
 
@@ -1264,5 +1336,6 @@ function setPeriodo(ini, fim, srcBtn) {
 
   carregar();
 </script>
+<script src="recolher.js"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   <title>OIKOS FAMILY OFFICE — Consultor</title>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="realestate.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -432,6 +433,11 @@
           <div class="kpi-value" id="k-pl-int">—</div>
           <div class="kpi-sub" id="k-pl-int-sub">—</div>
         </div>
+        <div class="kpi-card" style="--kpi-color:#10b981">
+          <div class="kpi-label">PL Real Estate</div>
+          <div class="kpi-value" id="k-re">—</div>
+          <div class="kpi-sub" id="k-re-sub">—</div>
+        </div>
         <div class="kpi-card" style="--kpi-color:var(--beige)">
           <div class="kpi-label">Reuniões</div>
           <div class="kpi-value" id="k-reun">—</div>
@@ -592,6 +598,7 @@
     <div class="form-tabs">
       <button class="form-tab active" onclick="mudarTab('captacao', this)">Captação</button>
       <button class="form-tab" onclick="mudarTab('saidas', this)">Saídas</button>
+      <button class="form-tab" onclick="mudarTab('aportes', this)">Aportes</button>
       <button class="form-tab" onclick="mudarTab('produtos', this)">Produtos</button>
       <button class="form-tab" onclick="mudarTab('leads', this)">Leads</button>
       <button class="form-tab" onclick="mudarTab('stvm', this)">STVM</button>
@@ -625,28 +632,28 @@
 
       <div class="form-section-label">BTG</div>
       <div class="form-grid three">
-        <div class="form-group"><label>Resultado Bruto BTG (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-btg" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
+        <div class="form-group"><label>Resultado Bruto BTG (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-btg" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarAportesResumo()"></div>
         <div class="form-group"><label>Saída BTG (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-btg" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
         <div class="form-group"><label style="color:var(--muted)" title="Da Saída BTG acima, quanto foi transferência p/ conta internacional (já está incluída nessa saída; só identifica quanto foi para o Internacional)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-btg-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
       </div>
 
       <div class="form-section-label">XP</div>
       <div class="form-grid three">
-        <div class="form-group"><label>Resultado Bruto XP (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-xp" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
+        <div class="form-group"><label>Resultado Bruto XP (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-xp" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarAportesResumo()"></div>
         <div class="form-group"><label>Saída XP (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-xp" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
         <div class="form-group"><label style="color:var(--muted)" title="Da Saída XP acima, quanto foi transferência p/ conta internacional (já está incluída nessa saída; só identifica quanto foi para o Internacional)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-xp-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
       </div>
 
       <div class="form-section-label">Outros Bancos</div>
       <div class="form-grid three">
-        <div class="form-group"><label>Resultado Bruto Outros Bancos (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-outros" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
+        <div class="form-group"><label>Resultado Bruto Outros Bancos (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-outros" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarAportesResumo()"></div>
         <div class="form-group"><label>Saída Outros Bancos (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-outros" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
         <div class="form-group"><label style="color:var(--muted)" title="Da Saída Outros Bancos acima, quanto foi transferência p/ conta internacional (já está incluída nessa saída; só identifica quanto foi para o Internacional)">↔ Transferências Internacionais (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-outros-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarTransfPreview()"></div>
       </div>
 
       <div class="form-section-label">Internacional</div>
       <div class="form-grid three">
-        <div class="form-group"><label>Resultado Bruto Internacional (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
+        <div class="form-group"><label>Resultado Bruto Internacional (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-cap-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarAportesResumo()"></div>
         <div class="form-group"><label title="Apenas identifica quanto da saída total acima foi internacional. Não soma de novo no total.">Saída Internacional (R$) <span style="color:var(--muted);font-weight:400">— já incluída nas saídas acima</span></label><input type="text" inputmode="numeric" class="inp-brl" id="e-sai-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()"></div>
         <div class="form-group"><label style="color:var(--muted)" title="Cliente que já tinha dinheiro em outra corretora internacional (fora da Oikos) e transferiu pra nossa base — não é captação nova pro cliente, e não entra no Resultado Bruto/Líquido Internacional. Só informativo.">↔ PL Internacional Novo (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-transf-ext-int" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
       </div>
@@ -656,21 +663,46 @@
       <div style="font-size:10px;color:var(--muted);margin:4px 0 4px;line-height:1.5">
         ↔ PL Internacional Novo: dinheiro que o cliente já tinha em outra corretora internacional fora da Oikos e trouxe pra nossa base — é positivo pra Oikos, mas não é dinheiro novo do cliente. Só aparece no card informativo do Internacional, não soma em Captação/Resultado Líquido.
       </div>
+
+      <div class="form-section-label">Real Estate</div>
+      <div class="form-grid">
+        <div class="form-group"><label title="Investimento em Real Estate que não saiu das corretoras neste mês, ou saldo que o cliente já tinha">Aporte direto / saldo anterior (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-re-aporte" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
+        <div class="form-group"><label>Resgate Real Estate (R$)</label><input type="text" inputmode="numeric" class="inp-brl" id="e-re-resgate" placeholder="0,00" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this)"></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin:4px 0;line-height:1.5">
+        O dinheiro que saiu das corretoras para Real Estate <strong>não se digita aqui</strong>: na aba Saídas, escolha o destino "Real Estate" na linha do cliente. Ele conta como saída e soma no PL Real Estate automaticamente.
+      </div>
     </div>
 
     <!-- TAB SAÍDAS (por cliente) -->
     <div class="tab-pane" id="tab-saidas">
       <div class="form-section-label">Saídas do mês — de qual cliente saiu</div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5">Para cada saída, informe o <strong>cliente</strong>, o <strong>valor</strong> e a <strong>corretora</strong> de onde saiu. O detalhe aparece ao passar o mouse sobre o valor de Saída (página do consultor e Relatório Head). O valor total da saída continua sendo lançado na aba Captação.</div>
+      <div style="display:grid;grid-template-columns:1fr 120px 110px 120px 36px;gap:6px;margin-bottom:6px;padding:0 4px">
+        <span style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Cliente</span>
+        <span style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Valor (R$)</span>
+        <span style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Corretora</span>
+        <span style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Destino</span>
+        <span></span>
+      </div>
+      <div id="saidas-lista"></div>
+      <button type="button" onclick="addSaidaRow()" style="margin-top:10px;background:none;border:1px dashed rgba(200,160,70,0.4);color:var(--gold);border-radius:8px;padding:9px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;width:100%;transition:all .15s" onmouseover="this.style.background='rgba(200,160,70,0.08)'" onmouseout="this.style.background='none'">＋ Adicionar saída de cliente</button>
+      <div id="saidas-resumo" style="margin-top:14px;font-size:12px;line-height:1.7"></div>
+    </div>
+
+    <!-- TAB APORTES (por cliente) -->
+    <div class="tab-pane" id="tab-aportes">
+      <div class="form-section-label">Aportes do mês — qual cliente aportou</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5">Para cada aporte, informe o <strong>cliente</strong>, o <strong>valor</strong> e a <strong>corretora</strong> onde entrou. O valor total continua sendo lançado na aba Captação (Resultado Bruto). STVM já tem o cliente informado na aba STVM, não precisa repetir aqui.</div>
       <div style="display:grid;grid-template-columns:1fr 130px 140px 36px;gap:6px;margin-bottom:6px;padding:0 4px">
         <span style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Cliente</span>
         <span style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Valor (R$)</span>
         <span style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Corretora</span>
         <span></span>
       </div>
-      <div id="saidas-lista"></div>
-      <button type="button" onclick="addSaidaRow()" style="margin-top:10px;background:none;border:1px dashed rgba(200,160,70,0.4);color:var(--gold);border-radius:8px;padding:9px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;width:100%;transition:all .15s" onmouseover="this.style.background='rgba(200,160,70,0.08)'" onmouseout="this.style.background='none'">＋ Adicionar saída de cliente</button>
-      <div id="saidas-resumo" style="margin-top:14px;font-size:12px;line-height:1.7"></div>
+      <div id="aportes-lista"></div>
+      <button type="button" onclick="addAporteRow()" style="margin-top:10px;background:none;border:1px dashed rgba(200,160,70,0.4);color:var(--gold);border-radius:8px;padding:9px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;width:100%">＋ Adicionar aporte de cliente</button>
+      <div id="aportes-resumo" style="margin-top:14px;font-size:12px;line-height:1.7"></div>
     </div>
 
     <!-- TAB PRODUTOS -->
@@ -755,6 +787,8 @@
   let stvmAno = [];        // STVM do ano inteiro (somada à captação)
   let saidasData = [];     // saídas por cliente do mês (tabela saidas_cliente)
   let saidasAno = [];
+  let aportesData = [];    // aportes por cliente do mês (tabela aportes_cliente)
+  let reLinhas = [];       // movimentos de Real Estate (todos os anos)
 
   const fmtM = v => { const a=Math.abs(v),s=v<0?'-':''; return a>=1e9?s+'R$ '+(a/1e9).toFixed(2)+'B':a>=1e6?s+'R$ '+(a/1e6).toFixed(2)+'M':a>=1e3?s+'R$ '+(a/1e3).toFixed(1)+'K':s+'R$ '+a.toFixed(0); };
   const fmtR = v => 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
@@ -803,7 +837,7 @@
           ? `<div class="st-title">${escH(titulo)}</div>`
             + lista.map(r => `<div class="st-row"><span>${escH(r.nome_cliente)}<small>${escH([r.consultor, r.corretora].filter(Boolean).join(' · '))}</small></span><span>R$ ${Number(r.valor).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})}</span></div>`).join('')
             + `<div class="st-tot"><span>Total identificado</span><span>R$ ${lista.reduce((s,r)=>s+r.valor,0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})}</span></div>`
-          : `<div class="st-title">${escH(titulo)}</div><div class="st-vazio">Nenhum cliente informado para esta saída. Preencher em Editar Mês › Saídas.</div>`;
+          : `<div class="st-title">${escH(titulo)}</div><div class="st-vazio">${chave.startsWith('ap:') ? 'Nenhum cliente informado para este aporte. Preencher em Editar Mês › Aportes.' : 'Nenhum cliente informado para esta saída. Preencher em Editar Mês › Saídas.'}</div>`;
       }
       tip.style.display = 'block';
       const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -944,7 +978,7 @@
       const nnmIntCls = liqInt.nnm >= 0 ? 'color:var(--ok)' : 'color:var(--danger)';
       tbody.innerHTML += `<tr>
         <td style="font-weight:600">${MESES_S[m]} ${anoAtual}</td>
-        <td style="text-align:right;font-weight:700;color:var(--ok)">${fmtM(liqBr.captado)}</td>
+        <td style="text-align:right;font-weight:700;color:var(--ok)">${liqBr.captado > 0 ? `<span data-saida-tip="ap:${m}|br" data-saida-titulo="Aportes Brasil — ${MESES_S[m]} ${anoAtual}">${fmtM(liqBr.captado)}</span>` : fmtM(liqBr.captado)}</td>
         <td style="text-align:right;color:var(--gold)">${liqInt.captado > 0 ? fmtM(liqInt.captado) : '<span style="color:var(--muted2)">—</span>'}</td>
         <td style="text-align:right;color:${liqBr.saida>0?'var(--warn)':'var(--muted)'}">${liqBr.saida>0 ? `<span data-saida-tip="${m}|br" data-saida-titulo="Saída Brasil — ${MESES_S[m]} ${anoAtual}">${fmtM(liqBr.saida)}</span>` : fmtM(liqBr.saida)}${liqBr.transf > 0 ? `<span style="font-size:9px;color:var(--gold);margin-left:4px" title="Inclui ${fmtM(liqBr.transf)} transferido para custódia internacional">↔</span>` : ''}</td>
         <td style="text-align:right;${nnmBrCls};font-weight:700">${fmtM(liqBr.nnm)}</td>
@@ -969,7 +1003,7 @@
   async function carregar() {
     document.getElementById('periodo-label').textContent = MESES[mesAtual] + ' ' + anoAtual;
 
-    const [capRes, prodRes, leadsRes, capAnualRes, stvmRes, plIntBaseRes, saidasRes] = await Promise.all([
+    const [capRes, prodRes, leadsRes, capAnualRes, stvmRes, plIntBaseRes, saidasRes, aportesRes, reRes] = await Promise.all([
       db.from('captacao_mensal').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).eq('mes', mesAtual).maybeSingle(),
       db.from('produtos_mensal').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).eq('mes', mesAtual).maybeSingle(),
       db.from('leads_mensal').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).eq('mes', mesAtual).maybeSingle(),
@@ -979,6 +1013,8 @@
       db.from('captacao_mensal').select('ano,mes,pl_int').eq('consultor_id', consultorId)
         .order('ano', { ascending: false }).order('mes', { ascending: false }).limit(24),
       db.from('saidas_cliente').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).order('created_at'),
+      db.from('aportes_cliente').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).order('created_at'),
+      carregarRealEstate(db),
     ]);
 
     capData      = capRes.data   || {};
@@ -990,6 +1026,9 @@
     stvmData     = stvmAno.filter(r => r.mes === mesAtual);
     saidasAno    = saidasRes.data || [];
     saidasData   = saidasAno.filter(r => r.mes === mesAtual);
+    const aportesAno = aportesRes.data || [];
+    aportesData  = aportesAno.filter(r => r.mes === mesAtual);
+    reLinhas     = reRes;
 
     // STVM conta como captação do consultor: soma no Resultado Bruto e no Líquido do mês
     // (só na leitura — nada é gravado em captacao_mensal, então não há risco de contar 2x).
@@ -1011,9 +1050,18 @@
     // Chaves do popup de saídas: "mes|br" (Brasil), "mes|int", "mes|all"
     Object.keys(SAIDAS_TIP).forEach(k => delete SAIDAS_TIP[k]);
     saidasAno.forEach(r => {
-      const item = { nome_cliente: r.nome_cliente, valor: n(r.valor), corretora: r.corretora };
+      const item = { nome_cliente: r.nome_cliente, valor: n(r.valor),
+                     corretora: r.destino === 'RealEstate' ? (r.corretora || '') + ' → Real Estate' : r.corretora };
       const escopo = r.corretora === 'Internacional' ? 'int' : 'br';
       [escopo, 'all'].forEach(e => { (SAIDAS_TIP[`${r.mes}|${e}`] = SAIDAS_TIP[`${r.mes}|${e}`] || []).push(item); });
+    });
+
+    // Popup de aportes: "ap:mes|br", "ap:mes|int", "ap:mes|all". STVM entra junto (é captação).
+    [...aportesAno, ...stvmAno.map(r => ({ ...r, corretora: 'STVM' }))].forEach(r => {
+      if (!n(r.valor)) return;
+      const item = { nome_cliente: r.nome_cliente, valor: n(r.valor), corretora: r.corretora };
+      const escopo = r.corretora === 'Internacional' ? 'int' : 'br';
+      [escopo, 'all'].forEach(e => { (SAIDAS_TIP[`ap:${r.mes}|${e}`] = SAIDAS_TIP[`ap:${r.mes}|${e}`] || []).push(item); });
     });
 
     const baseRows = (plIntBaseRes.data || [])
@@ -1042,14 +1090,14 @@
     const nnmEl = document.getElementById('k-nnm');
     nnmEl.textContent = fmtM(liqBr.nnm);
     nnmEl.className = 'kpi-value ' + (liqBr.nnm >= 0 ? 'pos' : 'neg');
-    document.getElementById('k-nnm-sub').innerHTML = `Resultado Bruto: <strong>${fmtM(liqBr.captado)}</strong> | Saída: <strong data-saida-tip="${mesAtual}|br" data-saida-titulo="Saída Brasil — ${MESES[mesAtual]}">${fmtM(liqBr.saida)}</strong>`
+    document.getElementById('k-nnm-sub').innerHTML = `Resultado Bruto: <strong data-saida-tip="ap:${mesAtual}|br" data-saida-titulo="Aportes Brasil — ${MESES[mesAtual]}">${fmtM(liqBr.captado)}</strong> | Saída: <strong data-saida-tip="${mesAtual}|br" data-saida-titulo="Saída Brasil — ${MESES[mesAtual]}">${fmtM(liqBr.saida)}</strong>`
       + (capData.stvm > 0 ? `<br><span style="color:var(--gold)">inclui STVM de ${fmtM(capData.stvm)}</span>` : '')
       + (liqBr.transf > 0 ? `<br><span style="color:var(--gold)">↔ ${fmtM(liqBr.transf)} transferido p/ Internacional</span>` : '');
 
     const nnmIntEl = document.getElementById('k-nnm-int');
     nnmIntEl.textContent = fmtM(liqInt.nnm);
     nnmIntEl.className = 'kpi-value ' + (liqInt.nnm >= 0 ? 'pos' : 'neg');
-    document.getElementById('k-nnm-int-sub').innerHTML = `Resultado Bruto: <strong>${fmtM(liqInt.captado)}</strong> | Saída: <strong data-saida-tip="${mesAtual}|int" data-saida-titulo="Saída Internacional — ${MESES[mesAtual]}">${fmtM(liqInt.saida)}</strong>`;
+    document.getElementById('k-nnm-int-sub').innerHTML = `Resultado Bruto: <strong data-saida-tip="ap:${mesAtual}|int" data-saida-titulo="Aportes Internacional — ${MESES[mesAtual]}">${fmtM(liqInt.captado)}</strong> | Saída: <strong data-saida-tip="${mesAtual}|int" data-saida-titulo="Saída Internacional — ${MESES[mesAtual]}">${fmtM(liqInt.saida)}</strong>`;
 
     const pctEl = document.getElementById('k-meta-pct');
     pctEl.textContent = fmtP(pctMeta);
@@ -1067,6 +1115,11 @@
 
     document.getElementById('k-pl-int').textContent = fmtM(plInternacional);
     document.getElementById('k-pl-int-sub').textContent = `PL Total: ${fmtM(plNacional + plInternacional)}`;
+
+    const re = resumoRealEstate(reLinhas, new Set([consultorId]), anoAtual, mesAtual, mesAtual);
+    document.getElementById('k-re').textContent = fmtM(re.saldo);
+    document.getElementById('k-re-sub').textContent = re.investido > 0
+      ? `Saiu para Real Estate no mês: ${fmtM(re.investido)}` : 'Nenhuma saída para Real Estate no mês';
 
     document.getElementById('k-reun').textContent = reun;
     document.getElementById('k-reun-sub').textContent = `Meta: ${metaR} — ${reun >= metaR ? '✅ atingido' : reun + ' realizadas'}`;
@@ -1101,6 +1154,8 @@
     const churnCls = churn > 0.015 ? 'resumo-bad' : churn > 0.008 ? 'resumo-warn' : 'resumo-ok';
 
     document.getElementById('r-cap').textContent      = fmtM(captado);
+    document.getElementById('r-cap').dataset.saidaTip = `ap:${mesAtual}|all`;
+    document.getElementById('r-cap').dataset.saidaTitulo = `Aportes — ${MESES[mesAtual]}`;
     document.getElementById('r-cap-meta').innerHTML   = `Meta: ${fmtM(metaNNM)} &nbsp; <span style="color:${pctMeta>=1?'var(--ok)':'var(--warn)'}">${fmtP(pctMeta)} atingido</span>`;
     document.getElementById('r-sai').textContent      = fmtM(saida);
     document.getElementById('r-sai').dataset.saidaTip = `${mesAtual}|all`;
@@ -1448,6 +1503,8 @@
     set('e-transf-xp-int',     cap.transf_xp_int);
     set('e-transf-outros-int', cap.transf_outros_int);
     set('e-transf-ext-int',    cap.transf_ext_para_int);
+    set('e-re-aporte',         cap.re_aporte);
+    set('e-re-resgate',        cap.re_resgate);
     atualizarTransfPreview();
     set('e-estudos',     prod.estudos);
     set('e-previdencia', prod.previdencia);
@@ -1481,8 +1538,12 @@
     document.getElementById('saidas-lista').innerHTML = '';
     saidasData.forEach(e => addSaidaRow(e));
 
+    document.getElementById('aportes-lista').innerHTML = '';
+    aportesData.forEach(e => addAporteRow(e));
+
     initAddableInputs();
     atualizarSaidasResumo();
+    atualizarAportesResumo();
     document.getElementById('overlay').classList.add('open');
     document.getElementById('modal').classList.add('open');
     mudarTab('captacao', document.querySelector('.form-tab'));
@@ -1594,6 +1655,7 @@
       transf_nac_para_int: transfNacInt,
       transf_btg_int: transfBtgInt, transf_xp_int: transfXpInt, transf_outros_int: transfOutrosInt,
       transf_ext_para_int: transfExtInt,
+      re_aporte: g('e-re-aporte'), re_resgate: g('e-re-resgate'),
     };
 
     const prodPayload = {
@@ -1638,6 +1700,7 @@
       nome_cliente: row.querySelector('.sr-nome').value.trim(),
       valor: parseBR(row.querySelector('.sr-valor').value),
       corretora: row.querySelector('.sr-corretora').value,
+      destino: row.querySelector('.sr-destino').value || null,
     })).filter(r => r.nome_cliente || r.valor);
     if (saidasPayload.some(r => !r.nome_cliente || !r.valor)) {
       alert('Na aba Saídas, toda linha precisa ter o nome do cliente e o valor.');
@@ -1650,6 +1713,33 @@
         ? `Saída total do mês: ${fmtR(saida)}.\nClientes identificados na aba Saídas: ${fmtR(totalIdentificado)}.\nFaltam ${fmtR(falta)} sem cliente. Salvar assim mesmo?`
         : `Os clientes na aba Saídas somam ${fmtR(totalIdentificado)}, mais que a saída total lançada (${fmtR(saida)}). Salvar assim mesmo?`;
       if (!confirm(msg)) { mudarTab('saidas', document.querySelectorAll('.form-tab')[1]); return; }
+    }
+
+    // Coleta aportes por cliente do modal
+    const aportesPayload = Array.from(document.querySelectorAll('.aporte-row')).map(row => ({
+      consultor_id: consultorId, ano: anoAtual, mes: mesAtual,
+      nome_cliente: row.querySelector('.ar-nome').value.trim(),
+      valor: parseBR(row.querySelector('.ar-valor').value),
+      corretora: row.querySelector('.ar-corretora').value,
+    })).filter(r => r.nome_cliente || r.valor);
+    if (aportesPayload.some(r => !r.nome_cliente || !r.valor)) {
+      alert('Na aba Aportes, toda linha precisa ter o nome do cliente e o valor.');
+      return;
+    }
+    // Só confere o total quando há aporte detalhado (meses antigos não têm detalhe)
+    const totalAportes = aportesPayload.reduce((s,r) => s + r.valor, 0);
+    if (aportesPayload.length && Math.abs(totalAportes - captado) > 0.5) {
+      const msg = `Resultado Bruto lançado: ${fmtR(captado)}.\nClientes na aba Aportes: ${fmtR(totalAportes)}.\nOs valores não fecham. Salvar assim mesmo?`;
+      if (!confirm(msg)) { mudarTab('aportes', document.querySelectorAll('.form-tab')[2]); return; }
+    }
+
+    // Resgate de Real Estate não pode deixar o saldo negativo sem aviso
+    const reAnterior = resumoRealEstate(reLinhas.filter(r => !(r.ano === anoAtual && r.mes === mesAtual)),
+      new Set([consultorId]), anoAtual, mesAtual, mesAtual).saldo;
+    const reMes = saidasPayload.filter(r => r.destino === 'RealEstate').reduce((s,r) => s + r.valor, 0)
+      + capPayload.re_aporte - capPayload.re_resgate;
+    if (capPayload.re_resgate > 0 && reAnterior + reMes < -0.5) {
+      if (!confirm('O resgate é maior que o saldo de PL Real Estate. Salvar assim mesmo?')) return;
     }
 
     try {
@@ -1667,6 +1757,14 @@
       if (saidasPayload.length > 0) {
         const insS = await db.from('saidas_cliente').insert(saidasPayload);
         if (insS.error) throw insS.error;
+      }
+
+      // Substitui aportes por cliente do mês
+      const delA = await db.from('aportes_cliente').delete().eq('consultor_id', consultorId).eq('ano', anoAtual).eq('mes', mesAtual);
+      if (delA.error) throw delA.error;
+      if (aportesPayload.length > 0) {
+        const insA = await db.from('aportes_cliente').insert(aportesPayload);
+        if (insA.error) throw insA.error;
       }
 
       fecharModal();
@@ -1711,7 +1809,7 @@
   function addSaidaRow(entry = {}) {
     const div = document.createElement('div');
     div.className = 'saida-row';
-    div.style.cssText = 'display:grid;grid-template-columns:1fr 130px 140px 36px;gap:6px;margin-bottom:8px;align-items:center';
+    div.style.cssText = 'display:grid;grid-template-columns:1fr 120px 110px 120px 36px;gap:6px;margin-bottom:8px;align-items:center';
     const estilo = 'background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:12px;font-family:inherit;width:100%;outline:none';
     const num = parseFloat(entry.valor) || 0;
     const valorDigits = num ? Math.round(num * 100).toString().replace(/^0+/, '') : '';
@@ -1721,6 +1819,7 @@
       `<input type="text" class="sr-nome" placeholder="Nome do cliente" value="${escH(entry.nome_cliente)}" style="${estilo}">` +
       `<input type="text" class="sr-valor inp-brl" inputmode="numeric" placeholder="Valor (R$)" value="${digitosParaDisplay(valorDigits)}" data-digits="${valorDigits}" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarSaidasResumo()" style="${estilo}">` +
       `<select class="sr-corretora" style="${estilo}">${opts}</select>` +
+      `<select class="sr-destino" style="${estilo}"><option value="">—</option><option value="RealEstate" ${entry.destino === 'RealEstate' ? 'selected' : ''}>Real Estate</option></select>` +
       `<button type="button" onclick="this.closest('.saida-row').remove(); atualizarSaidasResumo()" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:7px;width:32px;height:32px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">✕</button>`;
     document.getElementById('saidas-lista').appendChild(div);
     atualizarSaidasResumo();
@@ -1738,6 +1837,39 @@
       + `Clientes identificados: <strong>${fmtR(ident)}</strong><br>`
       + `<span style="color:${ok ? 'var(--ok)' : 'var(--warn)'}">${ok ? '✔ Todas as saídas têm cliente identificado'
           : falta > 0 ? `Falta identificar ${fmtR(falta)}` : `Clientes somam ${fmtR(-falta)} a mais que a saída lançada`}</span>`;
+  }
+
+  // ── APORTES POR CLIENTE ───────────────────────────────────
+  function addAporteRow(entry = {}) {
+    const div = document.createElement('div');
+    div.className = 'aporte-row';
+    div.style.cssText = 'display:grid;grid-template-columns:1fr 130px 140px 36px;gap:6px;margin-bottom:8px;align-items:center';
+    const estilo = 'background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:12px;font-family:inherit;width:100%;outline:none';
+    const num = parseFloat(entry.valor) || 0;
+    const valorDigits = num ? Math.round(num * 100).toString().replace(/^0+/, '') : '';
+    const opts = ['BTG','XP','Outros','Internacional']
+      .map(o => `<option value="${o}" ${entry.corretora === o ? 'selected' : ''}>${o}</option>`).join('');
+    div.innerHTML =
+      `<input type="text" class="ar-nome" placeholder="Nome do cliente" value="${escH(entry.nome_cliente)}" style="${estilo}">` +
+      `<input type="text" class="ar-valor inp-brl" inputmode="numeric" placeholder="Valor (R$)" value="${digitosParaDisplay(valorDigits)}" data-digits="${valorDigits}" onkeydown="mascaraMoeda(this,event)" oninput="mascaraMoeda(this); atualizarAportesResumo()" style="${estilo}">` +
+      `<select class="ar-corretora" style="${estilo}">${opts}</select>` +
+      `<button type="button" onclick="this.closest('.aporte-row').remove(); atualizarAportesResumo()" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:7px;width:32px;height:32px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">✕</button>`;
+    document.getElementById('aportes-lista').appendChild(div);
+    atualizarAportesResumo();
+  }
+
+  function atualizarAportesResumo() {
+    const el = document.getElementById('aportes-resumo');
+    if (!el) return;
+    const g = id => parseBR(document.getElementById(id).value);
+    const total = g('e-cap-btg') + g('e-cap-xp') + g('e-cap-outros') + g('e-cap-int');
+    const ident = Array.from(document.querySelectorAll('.aporte-row .ar-valor')).reduce((s,i) => s + parseBR(i.value), 0);
+    const falta = total - ident;
+    const ok = Math.abs(falta) < 0.5;
+    el.innerHTML = `Resultado Bruto lançado (aba Captação): <strong>${fmtR(total)}</strong><br>`
+      + `Clientes identificados: <strong>${fmtR(ident)}</strong><br>`
+      + `<span style="color:${ok ? 'var(--ok)' : 'var(--warn)'}">${ok ? '✔ Todos os aportes têm cliente identificado'
+          : falta > 0 ? `Falta identificar ${fmtR(falta)}` : `Clientes somam ${fmtR(-falta)} a mais que o lançado`}</span>`;
   }
 
   // ── STVM ──────────────────────────────────────────────────
@@ -1803,5 +1935,6 @@
 
   init();
 </script>
+<script src="recolher.js"></script>
 </body>
 </html>
