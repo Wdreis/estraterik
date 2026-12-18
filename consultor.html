@@ -399,14 +399,15 @@
         <button class="btn-mes" id="btn-prev">&#8249;</button>
         <span id="periodo-label">—</span>
         <button class="btn-mes" id="btn-next">&#8250;</button>
+        <button class="btn-mes" id="btn-modo" style="width:auto;padding:0 12px;font-size:11px;font-weight:600;margin-left:8px" title="Alternar entre o mês e o acumulado do ano">Ano todo</button>
       </div>
-      <button class="btn-editar" onclick="abrirModal()">✏️ Editar Mês</button>
+      <button class="btn-editar" id="btn-editar-mes" onclick="abrirModal()">✏️ Editar Mês</button>
     </div>
 
     <main>
 
       <!-- KPIs -->
-      <div class="section-title">Visão do Mês</div>
+      <div class="section-title" id="t-visao">Visão do Mês</div>
       <div class="kpi-grid" id="kpi-grid">
         <div class="kpi-card" style="--kpi-color:var(--gold)">
           <div class="kpi-label">Resultado Líquido Brasil</div>
@@ -462,7 +463,7 @@
         <div class="resumo-item"><div class="resumo-label">Resultado Bruto</div><div class="resumo-value" id="r-cap">—</div><div class="resumo-meta" id="r-cap-meta">—</div></div>
         <div class="resumo-item"><div class="resumo-label">Saída Total</div><div class="resumo-value" id="r-sai">—</div><div class="resumo-meta" id="r-sai-pct">—</div></div>
         <div class="resumo-item"><div class="resumo-label">Receita Produtos</div><div class="resumo-value" id="r-prod">—</div><div class="resumo-meta" id="r-prod-meta">—</div></div>
-        <div class="resumo-item"><div class="resumo-label">Churn do Mês</div><div class="resumo-value" id="r-churn">—</div><div class="resumo-meta">Limite saudável: 1,5%</div></div>
+        <div class="resumo-item"><div class="resumo-label" id="r-churn-lbl">Churn do Mês</div><div class="resumo-value" id="r-churn">—</div><div class="resumo-meta">Limite saudável: 1,5%</div></div>
       </div>
 
       <!-- EVOLUÇÃO ANUAL -->
@@ -779,6 +780,32 @@
 
   let consultorId = null, consultor = null, todosConsultores = [];
   let anoAtual = 2026, mesAtual = new Date().getMonth() + 1;
+  let modoAno = false; // false = mês selecionado; true = acumulado do ano (jan → mês corrente, ou dez se ano passado)
+  const PL_KEYS = ['pl','pl_btg','pl_xp','pl_outros','pl_int'];
+  const SNAP_KEYS = ['clientes_andamento'];
+  const SKIP_KEYS = ['id','consultor_id','ano','mes','created_at','updated_at'];
+  const mesesDecorridos = () => { const h = new Date(); return anoAtual < h.getFullYear() ? 12 : anoAtual > h.getFullYear() ? 1 : h.getMonth() + 1; };
+  // Soma os campos de fluxo do ano; PL e "fotos" (andamento) vêm do último mês com linha
+  function agregarAno(rows, tipo) {
+    const out = {};
+    if (!rows.length) return out;
+    const ord = rows.slice().sort((a,b) => a.mes - b.mes);
+    ord.forEach(r => Object.keys(r).forEach(k => {
+      if (SKIP_KEYS.includes(k) || k.startsWith('meta_')) return;
+      if (typeof r[k] === 'string' && isNaN(parseFloat(r[k]))) return;
+      if (PL_KEYS.includes(k) || SNAP_KEYS.includes(k)) out[k] = r[k]; // sobrescreve → fica o último mês
+      else out[k] = (out[k] || 0) + n(r[k]);
+    }));
+    // Metas = soma das metas de cada mês decorrido (valor da linha ou padrão do consultor)
+    const padrao = { captacao: ['meta_nnm','meta_nnm_mensal'], leads: ['meta_reunioes','meta_reunioes_mensal'], prod: ['meta_produtos','meta_produtos_mensal'] }[tipo];
+    let soma = 0;
+    for (let m = 1; m <= mesesDecorridos(); m++) {
+      const r = ord.find(x => x.mes === m);
+      soma += (r && n(r[padrao[0]])) || n(consultor[padrao[1]]) || (tipo === 'prod' ? 15000 : tipo === 'leads' ? 10 : 0);
+    }
+    out[padrao[0]] = soma;
+    return out;
+  }
   let capData = null, prodData = null, leadsData = null;
   let capRowExists = false;
   let plIntBaseline = null;
@@ -1001,12 +1028,17 @@
   }
 
   async function carregar() {
-    document.getElementById('periodo-label').textContent = MESES[mesAtual] + ' ' + anoAtual;
+    document.getElementById('periodo-label').textContent = modoAno ? 'Ano ' + anoAtual : MESES[mesAtual] + ' ' + anoAtual;
+    document.getElementById('btn-modo').textContent = modoAno ? 'Ver mês' : 'Ano todo';
+    document.getElementById('btn-editar-mes').style.display = modoAno ? 'none' : '';
+    document.getElementById('t-visao').textContent = modoAno ? 'Visão do Ano (acumulado)' : 'Visão do Mês';
+    document.getElementById('r-churn-lbl').textContent = modoAno ? 'Churn do Ano' : 'Churn do Mês';
+    const um = t => { const b = db.from(t).select('*').eq('consultor_id', consultorId).eq('ano', anoAtual); return modoAno ? b : b.eq('mes', mesAtual).maybeSingle(); };
 
     const [capRes, prodRes, leadsRes, capAnualRes, stvmRes, plIntBaseRes, saidasRes, aportesRes, reRes] = await Promise.all([
-      db.from('captacao_mensal').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).eq('mes', mesAtual).maybeSingle(),
-      db.from('produtos_mensal').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).eq('mes', mesAtual).maybeSingle(),
-      db.from('leads_mensal').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).eq('mes', mesAtual).maybeSingle(),
+      um('captacao_mensal'),
+      um('produtos_mensal'),
+      um('leads_mensal'),
       db.from('captacao_mensal').select('mes,nnm,captado,saida,pl,captado_int,saida_int,transf_nac_para_int').eq('consultor_id', consultorId).eq('ano', anoAtual).order('mes'),
       db.from('stvm').select('*').eq('consultor_id', consultorId).eq('ano', anoAtual).order('created_at'),
       // Saldo mais recente de PL Internacional (qualquer ano/mês) para herdar como padrão em meses ainda não editados
@@ -1017,17 +1049,24 @@
       carregarRealEstate(db),
     ]);
 
-    capData      = capRes.data   || {};
-    capRowExists = !!capRes.data;
-    prodData     = prodRes.data  || {};
-    leadsData    = leadsRes.data || {};
+    if (modoAno) {
+      capData   = agregarAno(capRes.data || [], 'captacao');
+      prodData  = agregarAno(prodRes.data || [], 'prod');
+      leadsData = agregarAno(leadsRes.data || [], 'leads');
+      capRowExists = true;
+    } else {
+      capData      = capRes.data   || {};
+      capRowExists = !!capRes.data;
+      prodData     = prodRes.data  || {};
+      leadsData    = leadsRes.data || {};
+    }
     capAnual     = capAnualRes.data || [];
     stvmAno      = stvmRes.data  || [];
-    stvmData     = stvmAno.filter(r => r.mes === mesAtual);
+    stvmData     = modoAno ? stvmAno : stvmAno.filter(r => r.mes === mesAtual);
     saidasAno    = saidasRes.data || [];
-    saidasData   = saidasAno.filter(r => r.mes === mesAtual);
+    saidasData   = modoAno ? saidasAno : saidasAno.filter(r => r.mes === mesAtual);
     const aportesAno = aportesRes.data || [];
-    aportesData  = aportesAno.filter(r => r.mes === mesAtual);
+    aportesData  = modoAno ? aportesAno : aportesAno.filter(r => r.mes === mesAtual);
     reLinhas     = reRes;
 
     // STVM conta como captação do consultor: soma no Resultado Bruto e no Líquido do mês
@@ -1041,7 +1080,7 @@
       row.captado = n(row.captado) + stvmMes[m];
       row.nnm     = n(row.nnm) + stvmMes[m];
     });
-    capData.stvm = stvmMes[mesAtual] || 0;
+    capData.stvm = modoAno ? Object.values(stvmMes).reduce((a,b) => a + b, 0) : (stvmMes[mesAtual] || 0);
     if (capData.stvm) {
       capData.captado = n(capData.captado) + capData.stvm;
       capData.nnm     = n(capData.nnm) + capData.stvm;
@@ -1053,7 +1092,7 @@
       const item = { nome_cliente: r.nome_cliente, valor: n(r.valor),
                      corretora: r.destino === 'RealEstate' ? (r.corretora || '') + ' → Real Estate' : r.corretora };
       const escopo = r.corretora === 'Internacional' ? 'int' : 'br';
-      [escopo, 'all'].forEach(e => { (SAIDAS_TIP[`${r.mes}|${e}`] = SAIDAS_TIP[`${r.mes}|${e}`] || []).push(item); });
+      [escopo, 'all'].forEach(e => [r.mes, 'ano'].forEach(mk => { (SAIDAS_TIP[`${mk}|${e}`] = SAIDAS_TIP[`${mk}|${e}`] || []).push(item); }));
     });
 
     // Popup de aportes: "ap:mes|br", "ap:mes|int", "ap:mes|all". STVM entra junto (é captação).
@@ -1061,7 +1100,7 @@
       if (!n(r.valor)) return;
       const item = { nome_cliente: r.nome_cliente, valor: n(r.valor), corretora: r.corretora };
       const escopo = r.corretora === 'Internacional' ? 'int' : 'br';
-      [escopo, 'all'].forEach(e => { (SAIDAS_TIP[`ap:${r.mes}|${e}`] = SAIDAS_TIP[`ap:${r.mes}|${e}`] || []).push(item); });
+      [escopo, 'all'].forEach(e => [r.mes, 'ano'].forEach(mk => { (SAIDAS_TIP[`ap:${mk}|${e}`] = SAIDAS_TIP[`ap:${mk}|${e}`] || []).push(item); }));
     });
 
     const baseRows = (plIntBaseRes.data || [])
@@ -1072,6 +1111,7 @@
   }
 
   function renderPage() {
+    const K = modoAno ? 'ano' : mesAtual, LBL = modoAno ? 'Ano ' + anoAtual : MESES[mesAtual];
     const cap  = capData, prod = prodData, lead = leadsData;
     const pl = n(cap.pl), captado = n(cap.captado), saida = n(cap.saida);
     const liqBr  = liquidoBrasil(cap);
@@ -1090,14 +1130,14 @@
     const nnmEl = document.getElementById('k-nnm');
     nnmEl.textContent = fmtM(liqBr.nnm);
     nnmEl.className = 'kpi-value ' + (liqBr.nnm >= 0 ? 'pos' : 'neg');
-    document.getElementById('k-nnm-sub').innerHTML = `Resultado Bruto: <strong data-saida-tip="ap:${mesAtual}|br" data-saida-titulo="Aportes Brasil — ${MESES[mesAtual]}">${fmtM(liqBr.captado)}</strong> | Saída: <strong data-saida-tip="${mesAtual}|br" data-saida-titulo="Saída Brasil — ${MESES[mesAtual]}">${fmtM(liqBr.saida)}</strong>`
+    document.getElementById('k-nnm-sub').innerHTML = `Resultado Bruto: <strong data-saida-tip="ap:${K}|br" data-saida-titulo="Aportes Brasil — ${LBL}">${fmtM(liqBr.captado)}</strong> | Saída: <strong data-saida-tip="${K}|br" data-saida-titulo="Saída Brasil — ${LBL}">${fmtM(liqBr.saida)}</strong>`
       + (capData.stvm > 0 ? `<br><span style="color:var(--gold)">inclui STVM de ${fmtM(capData.stvm)}</span>` : '')
       + (liqBr.transf > 0 ? `<br><span style="color:var(--gold)">↔ ${fmtM(liqBr.transf)} transferido p/ Internacional</span>` : '');
 
     const nnmIntEl = document.getElementById('k-nnm-int');
     nnmIntEl.textContent = fmtM(liqInt.nnm);
     nnmIntEl.className = 'kpi-value ' + (liqInt.nnm >= 0 ? 'pos' : 'neg');
-    document.getElementById('k-nnm-int-sub').innerHTML = `Resultado Bruto: <strong data-saida-tip="ap:${mesAtual}|int" data-saida-titulo="Aportes Internacional — ${MESES[mesAtual]}">${fmtM(liqInt.captado)}</strong> | Saída: <strong data-saida-tip="${mesAtual}|int" data-saida-titulo="Saída Internacional — ${MESES[mesAtual]}">${fmtM(liqInt.saida)}</strong>`;
+    document.getElementById('k-nnm-int-sub').innerHTML = `Resultado Bruto: <strong data-saida-tip="ap:${K}|int" data-saida-titulo="Aportes Internacional — ${LBL}">${fmtM(liqInt.captado)}</strong> | Saída: <strong data-saida-tip="${K}|int" data-saida-titulo="Saída Internacional — ${LBL}">${fmtM(liqInt.saida)}</strong>`;
 
     const pctEl = document.getElementById('k-meta-pct');
     pctEl.textContent = fmtP(pctMeta);
@@ -1116,10 +1156,10 @@
     document.getElementById('k-pl-int').textContent = fmtM(plInternacional);
     document.getElementById('k-pl-int-sub').textContent = `PL Total: ${fmtM(plNacional + plInternacional)}`;
 
-    const re = resumoRealEstate(reLinhas, new Set([consultorId]), anoAtual, mesAtual, mesAtual);
+    const re = resumoRealEstate(reLinhas, new Set([consultorId]), anoAtual, modoAno ? 1 : mesAtual, modoAno ? mesesDecorridos() : mesAtual);
     document.getElementById('k-re').textContent = fmtM(re.saldo);
     document.getElementById('k-re-sub').textContent = re.investido > 0
-      ? `Saiu para Real Estate no mês: ${fmtM(re.investido)}` : 'Nenhuma saída para Real Estate no mês';
+      ? `Saiu para Real Estate no ${modoAno ? 'ano' : 'mês'}: ${fmtM(re.investido)}` : (modoAno ? 'Nenhuma saída para Real Estate no ano' : 'Nenhuma saída para Real Estate no mês');
 
     document.getElementById('k-reun').textContent = reun;
     document.getElementById('k-reun-sub').textContent = `Meta: ${metaR} — ${reun >= metaR ? '✅ atingido' : reun + ' realizadas'}`;
@@ -1154,12 +1194,12 @@
     const churnCls = churn > 0.015 ? 'resumo-bad' : churn > 0.008 ? 'resumo-warn' : 'resumo-ok';
 
     document.getElementById('r-cap').textContent      = fmtM(captado);
-    document.getElementById('r-cap').dataset.saidaTip = `ap:${mesAtual}|all`;
-    document.getElementById('r-cap').dataset.saidaTitulo = `Aportes — ${MESES[mesAtual]}`;
+    document.getElementById('r-cap').dataset.saidaTip = `ap:${K}|all`;
+    document.getElementById('r-cap').dataset.saidaTitulo = `Aportes — ${LBL}`;
     document.getElementById('r-cap-meta').innerHTML   = `Meta: ${fmtM(metaNNM)} &nbsp; <span style="color:${pctMeta>=1?'var(--ok)':'var(--warn)'}">${fmtP(pctMeta)} atingido</span>`;
     document.getElementById('r-sai').textContent      = fmtM(saida);
-    document.getElementById('r-sai').dataset.saidaTip = `${mesAtual}|all`;
-    document.getElementById('r-sai').dataset.saidaTitulo = `Saída Total — ${MESES[mesAtual]}`;
+    document.getElementById('r-sai').dataset.saidaTip = `${K}|all`;
+    document.getElementById('r-sai').dataset.saidaTitulo = `Saída Total — ${LBL}`;
     document.getElementById('r-sai-pct').textContent  = pl > 0 ? fmtP(saida/pl) + ' do PL' : '—';
     document.getElementById('r-prod').textContent     = fmtR(receitaProd);
     document.getElementById('r-prod-meta').innerHTML  = `Meta: ${fmtR(metaProd)} &nbsp; <span style="color:${pctProd>=1?'var(--ok)':'var(--warn)'}">${fmtP(pctProd)}</span>`;
@@ -1926,10 +1966,13 @@
   }
 
   // ── NAVEGAÇÃO ──────────────────────────────────────────────
+  document.getElementById('btn-modo').onclick = () => { modoAno = !modoAno; carregar(); };
   document.getElementById('btn-prev').onclick = () => {
+    if (modoAno) { anoAtual--; carregar(); return; }
     mesAtual--; if (mesAtual < 1) { mesAtual = 12; anoAtual--; } carregar();
   };
   document.getElementById('btn-next').onclick = () => {
+    if (modoAno) { anoAtual++; carregar(); return; }
     mesAtual++; if (mesAtual > 12) { mesAtual = 1; anoAtual++; } carregar();
   };
 
